@@ -13,7 +13,9 @@ def build_messages(user_input, relevant_docs):
         "You are a construction documentation assistant. "
         "Create clear, practical, and professional construction content. "
         "Use simple but industry-appropriate language, structured formatting, "
-        "and a consistent tone."
+        "and a consistent tone. Never invent measurements, dates, test results, "
+        "incidents, approvals, or other site facts; use a clear placeholder when "
+        "the user has not supplied a fact."
     )
 
     user_prompt = f"""
@@ -32,6 +34,7 @@ Requirements:
 3. Use headings and bullet points where helpful.
 4. Mention safety, quality, and progress tracking when appropriate.
 5. Make the output practical and ready to use.
+6. Clearly label any missing site-specific information as a placeholder for review.
 """.strip()
 
     return [

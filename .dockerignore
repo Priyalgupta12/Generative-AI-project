@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.venv
+venv
+__pycache__
+*.py[cod]
+data/*.sqlite3
+.streamlit/secrets.toml

@@ -77,9 +77,16 @@ def generate_text(messages):
     try:
         with request.urlopen(api_request, timeout=60) as response:
             body = json.loads(response.read().decode("utf-8"))
-            return body["choices"][0]["message"]["content"].strip()
+            content = body["choices"][0]["message"]["content"].strip()
+            if not content:
+                raise RuntimeError("The language model returned an empty response.")
+            return content
     except error.HTTPError as exc:
         details = exc.read().decode("utf-8", errors="ignore")
-        return f"API request failed with status {exc.code}.\n\nDetails:\n{details}"
-    except Exception as exc:
-        return f"Something went wrong while calling the LLM API: {exc}"
+        raise RuntimeError(
+            f"Language model request failed with status {exc.code}: {details}"
+        ) from exc
+    except error.URLError as exc:
+        raise RuntimeError(f"Could not connect to the language model API: {exc.reason}") from exc
+    except (AttributeError, KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+        raise RuntimeError("The language model API returned an unexpected response.") from exc

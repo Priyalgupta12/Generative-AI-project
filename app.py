@@ -8,14 +8,19 @@ from prompts import build_messages
 from vector_store import SimpleVectorDB
 
 
-DATA_FILE = Path("data/construction_knowledge.json")
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_FILE = PROJECT_DIR / "data" / "construction_knowledge.json"
 
 
 def load_env_file(env_file=Path(".env")):
+    env_file = Path(env_file)
+    if not env_file.is_absolute():
+        env_file = PROJECT_DIR / env_file
+
     if not env_file.exists():
         return
 
-    with open(env_file, "r", encoding="utf-8") as file:
+    with env_file.open("r", encoding="utf-8") as file:
         for line in file:
             line = line.strip()
 
@@ -23,7 +28,10 @@ def load_env_file(env_file=Path(".env")):
                 continue
 
             key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip())
+            key = key.strip()
+            value = value.strip().strip("\"'")
+            if key:
+                os.environ.setdefault(key, value)
 
 
 def ask_user_inputs():
@@ -59,12 +67,16 @@ def main():
     if "--cli" not in sys.argv:
         print("This file is the shared backend module for the project.")
         print("To run the web app, use:")
-        print("  python3 -m streamlit run streamlit_app.py")
+        print("  streamlit run streamlit_app.py")
         print("\nIf you want the terminal version instead, run:")
         print("  python3 app.py --cli")
         return
 
     user_input = ask_user_inputs()
+    if not user_input["topic"]:
+        print("A topic is required to generate a report.")
+        return
+
     result, _ = generate_construction_content(user_input)
 
     print("\nGenerated Output")
